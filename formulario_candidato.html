@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Postúlate — Terminsol</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f3ef;--surface:#fff;--surface2:#f0ede8;--border:#dedad3;
+    --text:#1a1816;--muted:#7a756e;--accent:#1d4ed8;--accent-light:#eff4ff;
+    --green:#166534;--green-bg:#f0fdf4;--green-border:#bbf7d0;
+    --amber:#92400e;--amber-bg:#fffbeb;--amber-border:#fde68a;
+    --red:#991b1b;--red-bg:#fef2f2;--red-border:#fecaca;
+    --radius:12px;--radius-sm:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px;}
+
+  .header{background:var(--text);color:#fff;padding:32px 24px 28px;}
+  .header-inner{max-width:580px;margin:0 auto;}
+  .header-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280;margin-bottom:8px;}
+  .header h1{font-size:22px;font-weight:500;color:#fff;line-height:1.3;}
+  .header p{font-size:14px;color:#9ca3af;margin-top:6px;line-height:1.6;}
+  .progress-bar{height:3px;background:#2a2a2a;margin-top:20px;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;width:0%;}
+
+  .main{max-width:580px;margin:0 auto;padding:24px 16px;}
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
+  .section-header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2);}
+  .section-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:var(--border);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:500;}
+  .section-title{font-size:14px;font-weight:500;}
+  .section-body{padding:20px;display:flex;flex-direction:column;gap:14px;}
+
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .req{font-size:10px;color:var(--accent);background:var(--accent-light);padding:1px 6px;border-radius:4px;letter-spacing:.04em;}
+
+  input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{
+    font-family:'DM Sans',sans-serif;font-size:15px;padding:11px 14px;
+    border:1px solid var(--border);border-radius:var(--radius-sm);
+    background:var(--bg);color:var(--text);width:100%;appearance:none;outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.1);background:#fff;}
+  textarea{resize:vertical;min-height:76px;}
+  .sel-wrap{position:relative;}
+  .sel-wrap::after{content:'↓';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:13px;}
+  select{padding-right:36px;cursor:pointer;}
+
+  .opts{display:grid;gap:7px;grid-template-columns:1fr 1fr;}
+  .opts.col1{grid-template-columns:1fr;}
+  .opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:14px;transition:all .15s;background:var(--bg);user-select:none;}
+  .opt:hover{border-color:var(--accent);background:var(--accent-light);}
+  .opt input{display:none;}
+  .opt.on{border-color:var(--accent);background:var(--accent-light);color:var(--accent);font-weight:500;}
+  .circle{width:18px;height:18px;border:1.5px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;}
+  .opt.on .circle{border-color:var(--accent);background:var(--accent);}
+  .circle::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s;}
+  .opt.on .circle::after{opacity:1;}
+  .square{width:18px;height:18px;border:1.5px solid var(--border);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;font-size:11px;color:transparent;}
+  .opt.on .square{border-color:var(--accent);background:var(--accent);color:#fff;}
+
+  .otro-wrap{display:none;margin-top:7px;}
+  .otro-wrap.show{display:block;}
+
+  .upload-zone{border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:22px 16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);position:relative;}
+  .upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-light);}
+  .upload-zone.done{border-color:var(--green);background:var(--green-bg);border-style:solid;}
+  .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;font-size:0;border:none;background:transparent;}
+  .upload-zone input[type=file]:focus{box-shadow:none;}
+  .up-icon{font-size:24px;margin-bottom:5px;display:block;line-height:1;}
+  .up-text{font-size:13px;font-weight:500;color:var(--muted);}
+  .up-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .upload-zone.done .up-text{color:var(--green);}
+  .file-list{display:flex;flex-direction:column;gap:6px;margin-top:7px;}
+  .chip{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:6px;font-size:12px;color:var(--green);}
+  .chip .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .chip .sz{color:var(--muted);font-size:11px;white-space:nowrap;}
+  .chip-rm{margin-left:4px;cursor:pointer;font-size:14px;color:var(--muted);background:none;border:none;padding:0;line-height:1;}
+  .chip-rm:hover{color:var(--red);}
+
+  .hint{font-size:12px;color:var(--muted);}
+  .alert{font-size:12px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid;display:none;}
+  .alert.show{display:block;}
+  .alert.warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber);}
+  .alert.info{background:var(--green-bg);border-color:var(--green-border);color:var(--green);}
+  .alert.err{background:var(--red-bg);border-color:var(--red-border);color:var(--red);}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+  .btn-wrap{padding:0 16px;max-width:580px;margin:8px auto 0;}
+  .btn-submit{width:100%;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;padding:15px;border-radius:var(--radius-sm);border:none;cursor:pointer;background:var(--accent);color:#fff;transition:opacity .2s;}
+  .btn-submit:hover{opacity:.9;}
+  .btn-submit:disabled{opacity:.5;cursor:not-allowed;}
+
+  .success-screen{display:none;text-align:center;padding:60px 24px;max-width:480px;margin:0 auto;}
+  .success-screen.show{display:block;}
+  .success-icon{font-size:56px;margin-bottom:20px;}
+  .success-screen h2{font-size:22px;font-weight:500;margin-bottom:10px;}
+  .success-screen p{font-size:15px;color:var(--muted);line-height:1.7;}
+
+  @media(max-width:480px){.two{grid-template-columns:1fr;}.opts{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div id="formWrap">
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-tag">Terminsol · Convocatoria abierta</div>
+      <h1>¡Queremos conocerte!</h1>
+      <p>Completa este formulario con honestidad. El proceso toma menos de 5 minutos y nos ayuda a encontrarte el mejor lugar en el equipo.</p>
+      <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- 1 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">1</div><div class="section-title">Datos personales</div></div>
+      <div class="section-body">
+        <div class="two">
+          <div class="field"><label>Nombres <span class="req">requerido</span></label><input type="text" id="nombres" placeholder="Ej: Carlos Andrés" oninput="updProg()"></div>
+          <div class="field"><label>Apellidos <span class="req">requerido</span></label><input type="text" id="apellidos" placeholder="Ej: Pérez Gómez" oninput="updProg()"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label>Número de cédula <span class="req">requerido</span></label><input type="number" id="cedula" placeholder="1234567890" oninput="updProg()"></div>
+          <div class="field"><label>WhatsApp <span class="req">requerido</span></label><input type="tel" id="telefono" placeholder="3001234567" oninput="updProg()"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label>Ciudad de residencia</label><input type="text" id="ciudad" placeholder="Ej: Bogotá"></div>
+          <div class="field"><label>Fecha de nacimiento</label><input type="date" id="fechaNac"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">2</div><div class="section-title">Cargo al que aspiras</div></div>
+      <div class="section-body">
+        <div class="field">
+          <label>¿A qué cargo te postulas? <span class="req">requerido</span></label>
+          <div class="opts col1" id="cargos">
+            <label class="opt" onclick="sel(this,'cargos','instalador')"><input type="radio" name="cargo"><span class="circle"></span>Instalador de aislamiento térmico</label>
+            <label class="opt" onclick="sel(this,'cargos','oficial')"><input type="radio" name="cargo"><span class="circle"></span>Oficial de construcción</label>
+            <label class="opt" onclick="sel(this,'cargos','ayudante')"><input type="radio" name="cargo"><span class="circle"></span>Ayudante / auxiliar de obra</label>
+            <label class="opt" onclick="sel(this,'cargos','supervisor')"><input type="radio" name="cargo"><span class="circle"></span>Supervisor de obra</label>
+            <label class="opt" onclick="sel(this,'cargos','otro')"><input type="radio" name="cargo"><span class="circle"></span>Otro cargo</label>
+          </div>
+          <div class="otro-wrap" id="otroCargo"><input type="text" id="otraCargoTexto" placeholder="¿Cuál cargo?" oninput="updProg()"></div>
+        </div>
+        <div class="field">
+          <label>¿Cuándo puedes empezar? <span class="req">requerido</span></label>
+          <div class="opts" id="disponibilidad">
+            <label class="opt" onclick="sel(this,'disponibilidad','inmediata')"><input type="radio" name="disp"><span class="circle"></span>De inmediato</label>
+            <label class="opt" onclick="sel(this,'disponibilidad','15dias')"><input type="radio" name="disp"><span class="circle"></span>En 15 días</label>
+            <label class="opt" onclick="sel(this,'disponibilidad','1mes')"><input type="radio" name="disp"><span class="circle"></span>En 1 mes</label>
+            <label class="opt" onclick="sel(this,'disponibilidad','mas')"><input type="radio" name="disp"><span class="circle"></span>Más de 1 mes</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">3</div><div class="section-title">Experiencia laboral</div></div>
+      <div class="section-body">
+        <div class="field">
+          <label>¿Cuánto tiempo llevas en construcción? <span class="req">requerido</span></label>
+          <div class="opts" id="experiencia">
+            <label class="opt" onclick="sel(this,'experiencia','0')"><input type="radio" name="exp"><span class="circle"></span>Sin experiencia</label>
+            <label class="opt" onclick="sel(this,'experiencia','1')"><input type="radio" name="exp"><span class="circle"></span>Menos de 1 año</label>
+            <label class="opt" onclick="sel(this,'experiencia','2')"><input type="radio" name="exp"><span class="circle"></span>Entre 1 y 3 años</label>
+            <label class="opt" onclick="sel(this,'experiencia','3')"><input type="radio" name="exp"><span class="circle"></span>Más de 3 años</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>¿Has instalado aislamiento térmico?</label>
+          <div class="opts" id="aislamientoExp">
+            <label class="opt" onclick="sel(this,'aislamientoExp','si')"><input type="radio" name="aislexp"><span class="circle"></span>Sí, tengo experiencia</label>
+            <label class="opt" onclick="sel(this,'aislamientoExp','no')"><input type="radio" name="aislexp"><span class="circle"></span>No, pero me interesa</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>¿En qué empresas has trabajado?</label>
+          <textarea id="empresasAnt" placeholder="Ej: Constructora Bolívar (2022–2023)&#10;Si es tu primera experiencia, déjalo en blanco."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">4</div><div class="section-title">Formación y certificaciones</div></div>
+      <div class="section-body">
+        <div class="field">
+          <label>Nivel de estudios</label>
+          <div class="sel-wrap">
+            <select id="educacion">
+              <option value="">Selecciona tu nivel...</option>
+              <option value="primaria">Primaria</option>
+              <option value="bachillerato">Bachillerato</option>
+              <option value="tecnico">Técnico / tecnólogo</option>
+              <option value="universitario">Universitario o superior</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>¿Qué certificados tienes? (marca los que apliquen)</label>
+          <div class="opts col1" id="certificados">
+            <label class="opt" onclick="chk(this,'alertAlturas')"><input type="checkbox" value="trabajo_alturas"><span class="square">✓</span>Trabajo en alturas</label>
+            <label class="opt" onclick="chk(this,'alertAlturas')"><input type="checkbox" value="espacios_confinados"><span class="square">✓</span>Espacios confinados</label>
+            <label class="opt" onclick="chk(this,'alertAlturas')"><input type="checkbox" value="sena_construccion"><span class="square">✓</span>SENA – Construcción / mampostería</label>
+            <label class="opt" onclick="chk(this,'alertAlturas')"><input type="checkbox" value="sena_aislamiento"><span class="square">✓</span>SENA – Aislamiento e impermeabilización</label>
+            <label class="opt" onclick="chk(this,'alertAlturas')"><input type="checkbox" value="primeros_auxilios"><span class="square">✓</span>Primeros auxilios / HSEQ</label>
+          </div>
+          <div class="alert warn" id="alertAlturas">⚠️ El certificado de trabajo en alturas es obligatorio para obra. Deberás certificarte antes de tu primer día.</div>
+        </div>
+        <div class="field">
+          <label>Sube tus certificados o diplomas <span class="req">requerido</span></label>
+          <p class="hint" style="margin-bottom:7px;">Foto o PDF de cualquier certificado que tengas. Si no tienes ninguno, sube una foto de tu cédula. Máx. 5 MB por archivo.</p>
+          <div class="upload-zone" id="zoneForm" ondragover="dov(event,'zoneForm')" ondragleave="dlv('zoneForm')" ondrop="dp(event,'form')">
+            <input type="file" id="filesForm" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="fc(event,'form')">
+            <span class="up-icon">📎</span>
+            <div class="up-text">Toca aquí para adjuntar</div>
+            <div class="up-sub">PDF, JPG o PNG</div>
+          </div>
+          <div class="file-list" id="listForm"></div>
+          <div class="alert err" id="errForm">⛔ Adjunta al menos un documento de formación antes de continuar.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">5</div><div class="section-title">Seguridad social</div></div>
+      <div class="section-body">
+        <div class="field">
+          <label>¿Tienes EPS activa? <span class="req">requerido</span></label>
+          <div class="opts" id="epsEstado">
+            <label class="opt" onclick="sel(this,'epsEstado','activa')"><input type="radio" name="eps"><span class="circle"></span>Sí, tengo EPS activa</label>
+            <label class="opt" onclick="sel(this,'epsEstado','sisben')"><input type="radio" name="eps"><span class="circle"></span>Solo tengo Sisbén</label>
+            <label class="opt" onclick="sel(this,'epsEstado','ninguna')"><input type="radio" name="eps"><span class="circle"></span>No tengo ninguna</label>
+            <label class="opt" onclick="sel(this,'epsEstado','desconoce')"><input type="radio" name="eps"><span class="circle"></span>No estoy seguro/a</label>
+          </div>
+          <div id="epsNombreWrap" style="display:none;margin-top:7px;"><input type="text" id="epsNombre" placeholder="¿Cuál EPS? Ej: Sura, Nueva EPS, Compensar..."></div>
+          <div class="alert err" id="alertEps">⛔ Para vincularte necesitas EPS activa. Te ayudamos con el proceso de afiliación.</div>
+          <div class="alert warn" id="alertSisben">ℹ️ Con Sisbén puedes iniciar el proceso. Al firmar el contrato deberás trasladarte a EPS contributiva.</div>
+        </div>
+        <div class="field">
+          <label>¿Estás afiliado a un fondo de pensiones? <span class="req">requerido</span></label>
+          <div class="opts col1" id="afpEstado">
+            <label class="opt" onclick="sel(this,'afpEstado','activa')"><input type="radio" name="afp"><span class="circle"></span>Sí, estoy afiliado y cotizando</label>
+            <label class="opt" onclick="sel(this,'afpEstado','inactiva')"><input type="radio" name="afp"><span class="circle"></span>Afiliado pero sin cotizar actualmente</label>
+            <label class="opt" onclick="sel(this,'afpEstado','nunca')"><input type="radio" name="afp"><span class="circle"></span>Nunca me he afiliado</label>
+          </div>
+          <div id="afpNombreWrap" style="display:none;margin-top:7px;"><input type="text" id="afpNombre" placeholder="¿Cuál fondo? Ej: Colpensiones, Porvenir, Protección..."></div>
+        </div>
+        <div class="field">
+          <label>¿Tienes ARL activa?</label>
+          <div class="opts" id="arlEstado">
+            <label class="opt" onclick="sel(this,'arlEstado','activa')"><input type="radio" name="arl"><span class="circle"></span>Sí tengo ARL</label>
+            <label class="opt" onclick="sel(this,'arlEstado','no')"><input type="radio" name="arl"><span class="circle"></span>No tengo ARL</label>
+          </div>
+          <div class="alert info" id="alertArl">✓ No te preocupes — la empresa te afilia a ARL desde el primer día de contrato.</div>
+        </div>
+        <div class="field">
+          <label>Sube documentos de seguridad social <span class="req">requerido</span></label>
+          <p class="hint" style="margin-bottom:7px;">Carnet o certificado de EPS, AFP o ARL. Sin ninguno activo, sube tu cédula. Máx. 5 MB.</p>
+          <div class="upload-zone" id="zoneSS" ondragover="dov(event,'zoneSS')" ondragleave="dlv('zoneSS')" ondrop="dp(event,'ss')">
+            <input type="file" id="filesSS" accept=".pdf,.jpg,.jpeg,.png" multiple onchange="fc(event,'ss')">
+            <span class="up-icon">🗂️</span>
+            <div class="up-text">Toca aquí para adjuntar</div>
+            <div class="up-sub">Certificado EPS · AFP · ARL · Cédula</div>
+          </div>
+          <div class="file-list" id="listSS"></div>
+          <div class="alert err" id="errSS">⛔ Adjunta al menos un documento de seguridad social antes de continuar.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="section">
+      <div class="section-header"><div class="section-num">6</div><div class="section-title">Habilidades adicionales</div></div>
+      <div class="section-body">
+        <div class="field">
+          <label>Marca todo lo que aplique</label>
+          <div class="opts" id="habilidades">
+            <label class="opt" onclick="chk(this,null)"><input type="checkbox" value="licencia"><span class="square">✓</span>Licencia de conducción</label>
+            <label class="opt" onclick="chk(this,null)"><input type="checkbox" value="moto"><span class="square">✓</span>Moto propia</label>
+            <label class="opt" onclick="chk(this,null)"><input type="checkbox" value="planos"><span class="square">✓</span>Lectura de planos</label>
+            <label class="opt" onclick="chk(this,null)"><input type="checkbox" value="herramientas"><span class="square">✓</span>Herramienta eléctrica</label>
+            <label class="opt" onclick="chk(this,null)"><input type="checkbox" value="supervision"><span class="square">✓</span>He supervisado personal</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>¿Tienes carnet de vacunación al día?</label>
+          <div class="opts" id="vacunacion">
+            <label class="opt" onclick="sel(this,'vacunacion','si')"><input type="radio" name="vacuna"><span class="circle"></span>Sí</label>
+            <label class="opt" onclick="sel(this,'vacunacion','no')"><input type="radio" name="vacuna"><span class="circle"></span>No</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="btn-wrap">
+    <button class="btn-submit" id="btnSubmit" onclick="enviar()">Enviar mi postulación →</button>
+  </div>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <h2>¡Recibimos tu postulación!</h2>
+  <p>Gracias por tomarte el tiempo. Revisaremos tu información y nos comunicaremos contigo por WhatsApp en las próximas <strong>48 horas hábiles</strong>.<br><br>¡Mucho ánimo!</p>
+</div>
+
+<script>
+// ── Reemplaza esta URL con la de tu Power Automate HTTP trigger ──
+const FLOW_URL = 'https://prod-XX.westus.logic.azure.com/workflows/TU_FLOW_ID/triggers/manual/paths/invoke?api-version=2016-06-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TU_FIRMA';
+
+const S = {}, F = { form:[], ss:[] };
+
+function sel(el, g, v) {
+  document.getElementById(g).querySelectorAll('.opt').forEach(l=>l.classList.remove('on'));
+  el.classList.add('on'); S[g]=v;
+  if(g==='cargos') document.getElementById('otroCargo').classList.toggle('show',v==='otro');
+  if(g==='epsEstado'){
+    document.getElementById('epsNombreWrap').style.display=v==='activa'?'block':'none';
+    document.getElementById('alertEps').classList.toggle('show',v==='ninguna'||v==='desconoce');
+    document.getElementById('alertSisben').classList.toggle('show',v==='sisben');
+  }
+  if(g==='afpEstado') document.getElementById('afpNombreWrap').style.display=(v==='activa'||v==='inactiva')?'block':'none';
+  if(g==='arlEstado') document.getElementById('alertArl').classList.toggle('show',v==='no');
+  updProg();
+}
+
+function chk(el, alertId) {
+  el.classList.toggle('on');
+  if(alertId==='alertAlturas'){
+    const certs=getChk('certificados');
+    document.getElementById('alertAlturas').classList.toggle('show',certs.length>0&&!certs.includes('trabajo_alturas'));
+  }
+  updProg();
+}
+
+function getChk(id){ return Array.from(document.getElementById(id).querySelectorAll('.opt.on input[type=checkbox]')).map(i=>i.value); }
+
+function dov(e,z){e.preventDefault();document.getElementById(z).classList.add('drag');}
+function dlv(z){document.getElementById(z).classList.remove('drag');}
+function dp(e,t){e.preventDefault();dlv(t==='form'?'zoneForm':'zoneSS');addF(t,[...e.dataTransfer.files]);}
+function fc(e,t){addF(t,[...e.target.files]);e.target.value='';}
+
+function addF(t,arr){
+  arr.forEach(f=>{
+    if(f.size>5*1024*1024){alert('"'+f.name+'" supera 5 MB.');return;}
+    if(!F[t].find(x=>x.name===f.name&&x.size===f.size)) F[t].push(f);
+  });
+  renderF(t); updProg();
+}
+
+function rmF(t,i){F[t].splice(i,1);renderF(t);updProg();}
+
+function renderF(t){
+  const lid=t==='form'?'listForm':'listSS', zid=t==='form'?'zoneForm':'zoneSS';
+  const z=document.getElementById(zid);
+  document.getElementById(lid).innerHTML=F[t].map((f,i)=>
+    `<div class="chip"><span>📄</span><span class="nm">${f.name}</span><span class="sz">${(f.size/1024).toFixed(0)} KB</span><button class="chip-rm" onclick="rmF('${t}',${i})">✕</button></div>`
+  ).join('');
+  z.classList.toggle('done',F[t].length>0);
+  z.querySelector('.up-text').textContent=F[t].length?`${F[t].length} archivo${F[t].length>1?'s':''} adjunto${F[t].length>1?'s':''}. Toca para agregar más.`:'Toca aquí para adjuntar';
+}
+
+function updProg(){
+  let n=0;
+  ['nombres','apellidos','cedula','telefono'].forEach(id=>{if(document.getElementById(id).value.trim())n++;});
+  if(S['cargos'])n++; if(S['epsEstado'])n++;
+  if(F.form.length)n++; if(F.ss.length)n++;
+  document.getElementById('prog').style.width=Math.round(n/8*100)+'%';
+}
+
+function calcScore(){
+  let e=0,fo=0,s=0,c=0;
+  const exp=S['experiencia'];
+  if(exp==='1')e+=5;else if(exp==='2')e+=12;else if(exp==='3')e+=20;
+  if(S['aislamientoExp']==='si')e+=15;
+  const certs=getChk('certificados');
+  if(certs.includes('trabajo_alturas'))fo+=8;
+  if(certs.includes('sena_aislamiento'))fo+=4;
+  if(certs.includes('sena_construccion'))fo+=3;
+  if(certs.includes('espacios_confinados'))fo+=2;
+  if(certs.includes('primeros_auxilios'))fo+=2;
+  const edu=document.getElementById('educacion').value;
+  if(edu==='bachillerato')fo+=3;else if(edu==='tecnico'||edu==='universitario')fo+=7;
+  fo=Math.min(fo,25);
+  const eps=S['epsEstado'];
+  if(eps==='activa')s+=10;else if(eps==='sisben')s+=4;
+  const afp=S['afpEstado'];
+  if(afp==='activa')s+=10;else if(afp==='inactiva')s+=5;
+  const arl=S['arlEstado'];
+  if(arl==='activa')s+=10;else if(arl==='no')s+=5;
+  c=Math.min(getChk('habilidades').length*2,10);
+  const total=e+fo+s+c;
+  const sem=total>=70?'🟢 Apto':total>=45?'🟡 Pendiente':'🔴 No califica';
+  return {e,fo,s,c,total,sem};
+}
+
+async function enviar(){
+  const err=[];
+  ['nombres','apellidos','cedula','telefono'].forEach(id=>{if(!document.getElementById(id).value.trim())err.push(id);});
+  if(!S['cargos'])err.push('cargo');
+  if(S['cargos']==='otro'&&!document.getElementById('otraCargoTexto').value.trim())err.push('descripción del cargo');
+  if(!S['epsEstado'])err.push('estado de EPS');
+  const sf=F.form.length===0, ss2=F.ss.length===0;
+  document.getElementById('errForm').classList.toggle('show',sf);
+  document.getElementById('errSS').classList.toggle('show',ss2);
+  if(sf)err.push('documentos de formación');
+  if(ss2)err.push('documentos de seguridad social');
+  if(err.length){alert('Por favor completa:\n• '+err.join('\n• '));return;}
+
+  const btn=document.getElementById('btnSubmit');
+  btn.disabled=true; btn.textContent='Enviando...';
+
+  const sc=calcScore();
+  const cargo=S['cargos']==='otro'?document.getElementById('otraCargoTexto').value.trim():S['cargos'];
+
+  const body={
+    nombres:       document.getElementById('nombres').value.trim(),
+    apellidos:     document.getElementById('apellidos').value.trim(),
+    cedula:        document.getElementById('cedula').value.trim(),
+    telefono:      document.getElementById('telefono').value.trim(),
+    ciudad:        document.getElementById('ciudad').value.trim(),
+    fechaNac:      document.getElementById('fechaNac').value,
+    cargo,
+    disponibilidad:S['disponibilidad']||'',
+    experiencia:   S['experiencia']||'',
+    aislamientoExp:S['aislamientoExp']||'',
+    empresasAnt:   document.getElementById('empresasAnt').value.trim(),
+    educacion:     document.getElementById('educacion').value,
+    certificados:  getChk('certificados').join(', '),
+    archivosForm:  F.form.map(f=>f.name).join(', '),
+    epsEstado:     S['epsEstado']||'',
+    epsNombre:     document.getElementById('epsNombre').value.trim(),
+    afpEstado:     S['afpEstado']||'',
+    afpNombre:     document.getElementById('afpNombre').value.trim(),
+    arlEstado:     S['arlEstado']||'',
+    archivosSS:    F.ss.map(f=>f.name).join(', '),
+    habilidades:   getChk('habilidades').join(', '),
+    vacunacion:    S['vacunacion']||'',
+    scoreExp:      sc.e,
+    scoreForm:     sc.fo,
+    scoreSeg:      sc.s,
+    scoreComp:     sc.c,
+    scoreTotal:    sc.total,
+    semaforo:      sc.sem,
+    fechaRegistro: new Date().toLocaleString('es-CO'),
+  };
+
+  try{
+    await fetch(FLOW_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body),
+    });
+    document.getElementById('formWrap').style.display='none';
+    document.getElementById('successScreen').classList.add('show');
+    window.scrollTo(0,0);
+  }catch(e){
+    btn.disabled=false; btn.textContent='Enviar mi postulación →';
+    alert('Problema al enviar. Verifica tu conexión e intenta de nuevo.');
+  }
+}
+</script>
+</body>
+</html>
